@@ -1,3 +1,7 @@
 # Fuzzer inputs are raw protocol bytes, including CRLF and deliberate
 # trailing spaces. Do not normalize or inspect them as text.
 tests/fuzz_corpus/* binary
+
+# The regression suite is Python; the program itself is C. Keep GitHub's
+# language statistics representative of the program, not the test harness.
+tests/** linguist-vendored

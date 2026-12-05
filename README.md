@@ -16,6 +16,15 @@ Project and issue tracker:
 
     https://github.com/patpadgett/corkscrew
 
+## Installing
+
+Corkscrew is packaged for most platforms — you probably don't need to build it:
+
+    sudo apt install corkscrew        # Debian / Ubuntu
+    sudo dnf install corkscrew        # Fedora / RHEL
+    sudo pacman -S corkscrew          # Arch
+    brew install corkscrew            # macOS (Homebrew)
+
 ## Building
 
 From a Git checkout, generate the build system first (requires Autoconf and
