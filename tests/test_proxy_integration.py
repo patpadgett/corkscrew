@@ -53,6 +53,16 @@ class RealProxyTests(unittest.TestCase):
         cls.tinyproxy = os.environ.get("TINYPROXY") or shutil.which("tinyproxy")
         if not cls.tinyproxy:
             raise unittest.SkipTest("tinyproxy is not installed")
+        # Run a copy of the binary from the working directory. On current
+        # Ubuntu images the packaged tinyproxy is confined by a path-based
+        # AppArmor profile that permits only its stock config location, so
+        # it exits with "Could not open config file" (exit 70) for a test
+        # config anywhere else. A copy at a different path is not attached
+        # to that profile and can read the config normally.
+        local_binary = directory / "tinyproxy"
+        shutil.copyfile(cls.tinyproxy, local_binary)
+        os.chmod(local_binary, 0o755)
+        cls.tinyproxy = str(local_binary)
 
         cls.echo = _EchoServer(("127.0.0.1", 0), _EchoHandler)
         cls.echo_thread = threading.Thread(target=cls.echo.serve_forever,
