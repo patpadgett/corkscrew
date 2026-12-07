@@ -41,8 +41,15 @@ class _EchoServer(socketserver.ThreadingTCPServer):
 class RealProxyTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.tmp = tempfile.TemporaryDirectory(prefix="corkscrew-proxy-")
+        # Keep the proxy's files out of the system temp directory and make
+        # them traversable by any user: current tinyproxy builds may drop
+        # privileges (or run under a MAC profile) and then cannot open a
+        # config inside a private 0700 directory under /tmp — observed on
+        # Ubuntu 26.04 runners as "Could not open config file" (exit 70).
+        cls.tmp = tempfile.TemporaryDirectory(prefix="corkscrew-proxy-",
+                                              dir=ROOT)
         directory = Path(cls.tmp.name)
+        os.chmod(directory, 0o777)
         cls.tinyproxy = os.environ.get("TINYPROXY") or shutil.which("tinyproxy")
         if not cls.tinyproxy:
             raise unittest.SkipTest("tinyproxy is not installed")
@@ -66,6 +73,7 @@ class RealProxyTests(unittest.TestCase):
             "LogLevel Info\n"
             'LogFile "{}"\n'
             'PidFile "{}"\n'.format(proxy_port, log, directory / "tinyproxy.pid"))
+        os.chmod(config, 0o644)
         cls.log = log
         cls.proxy = subprocess.Popen(
             [cls.tinyproxy, "-d", "-c", str(config)],
