@@ -82,12 +82,15 @@ class RealProxyTests(unittest.TestCase):
             except OSError:
                 time.sleep(0.05)
         else:
+            output = cls._proxy_output()
             cls._stop_proxy()
-            raise AssertionError("tinyproxy did not start")
+            raise AssertionError("tinyproxy did not start: {}".format(output))
         if cls.proxy.poll() is not None:
+            exit_code = cls.proxy.poll()
+            output = cls._proxy_output()
             cls._stop_proxy()
-            raise AssertionError("tinyproxy exited: {}".format(
-                cls._proxy_output()))
+            raise AssertionError("tinyproxy exited ({}): {}".format(
+                exit_code, output))
         cls.proxy_port = proxy_port
         cls.echo_port = echo_port
 
@@ -105,7 +108,11 @@ class RealProxyTests(unittest.TestCase):
         pieces = []
         if cls.log.exists():
             pieces.append(cls.log.read_text(errors="replace"))
-        if cls.proxy.stderr is not None and not cls.proxy.stderr.closed:
+        # Only read stderr once the process has exited: read() blocks
+        # until EOF, and _stop_proxy() closes the stream, so callers must
+        # collect output before stopping the proxy.
+        if (cls.proxy.stderr is not None and not cls.proxy.stderr.closed
+                and cls.proxy.poll() is not None):
             pieces.append(cls.proxy.stderr.read().decode(errors="replace"))
         return "\n".join(pieces)
 
