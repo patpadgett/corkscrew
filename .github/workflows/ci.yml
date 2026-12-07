@@ -34,6 +34,14 @@ jobs:
       - name: Run make check against the built binary
         run: |
           make check CFLAGS='-O2 -g -Wall -Wextra -Werror -Wpedantic -Wshadow -Wundef -Wstrict-prototypes -Wformat=2 -Wcast-qual -Wwrite-strings'
+      - name: Show test logs on failure
+        if: failure()
+        run: |
+          cat test-suite.log || true
+          for f in tests/*.log; do
+            echo "=== $f"
+            cat "$f"
+          done
       - name: Run distcheck
         run: make distcheck
       - name: Sanitizer build and tests
